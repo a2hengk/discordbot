@@ -14,6 +14,8 @@ from core.storage import GuildStorage
 
 log = logging.getLogger(__name__)
 
+UNKNOWN_INTERACTION = 10062  # Discord-Fehlercode: Interaktion abgelaufen (> 3 s ohne Antwort)
+
 
 def discover_extensions() -> list[str]:
     """Findet alle Module unter cogs/ (inkl. Unterordnern) mit setup()-Funktion."""
@@ -101,6 +103,15 @@ class LunasBot(commands.Bot):
     async def on_app_command_error(
         self, interaction: discord.Interaction, error: app_commands.AppCommandError
     ) -> None:
+        name = interaction.command.name if interaction.command else "?"
+        original = getattr(error, "original", error)
+        if isinstance(original, discord.NotFound) and original.code == UNKNOWN_INTERACTION:
+            # Discord gibt einem Bot 3 Sekunden für die Antwort. Kommt der Klick verspätet an
+            # (z.B. direkt nach einem Verbindungsabbruch), ist er schon abgelaufen – dann kann
+            # man auch keine Fehlermeldung mehr schicken. Kein Bug im Befehl, nur eine Warnung.
+            log.warning("/%s: Interaktion war schon abgelaufen (verspätet zugestellt?) – ignoriert", name)
+            return
+
         if isinstance(error, app_commands.MissingPermissions):
             msg = "⛔ Dafür fehlen dir die Rechte."
         elif isinstance(error, app_commands.BotMissingPermissions):
@@ -111,11 +122,14 @@ class LunasBot(commands.Bot):
         elif isinstance(error, app_commands.NoPrivateMessage):
             msg = "Das geht nur auf einem Server."
         else:
-            log.exception("Fehler in /%s", interaction.command.name if interaction.command else "?",
-                          exc_info=error)
+            log.exception("Fehler in /%s", name, exc_info=error)
             msg = "💥 Da ist was schiefgelaufen."
 
-        if interaction.response.is_done():
-            await interaction.followup.send(msg, ephemeral=True)
-        else:
-            await interaction.response.send_message(msg, ephemeral=True)
+        try:
+            if interaction.response.is_done():
+                await interaction.followup.send(msg, ephemeral=True)
+            else:
+                await interaction.response.send_message(msg, ephemeral=True)
+        except discord.HTTPException:
+            # Fehlermeldung ließ sich nicht zustellen – nicht noch einen zweiten Fehler werfen
+            log.warning("/%s: Fehlermeldung an den User konnte nicht gesendet werden", name)
