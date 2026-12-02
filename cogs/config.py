@@ -6,6 +6,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 
+from cogs.welcome import build_welcome
 from core.bot import LunasBot
 from core.utils import role_problem
 
@@ -34,6 +35,30 @@ class Config(commands.GroupCog, group_name="config", group_description="Bot-Eins
         await self.bot.storage.set(interaction.guild_id, "welcome_channel", kanal.id if kanal else None)
         text = f"✅ Willkommensnachrichten gehen nach {kanal.mention}." if kanal else "✅ Willkommensnachrichten aus."
         await interaction.response.send_message(text, ephemeral=True)
+
+    @app_commands.command(name="willkommen-test", description="Willkommensnachricht testen – mit dir als neuem Mitglied.")
+    @app_commands.describe(oeffentlich="an = wirklich in den Willkommenskanal posten, aus = Vorschau nur für dich")
+    async def willkommen_test(self, interaction: discord.Interaction, oeffentlich: bool = False):
+        welcome = self.bot.get_cog("Welcome")
+        if welcome is None:
+            return await interaction.response.send_message("⚠️ Willkommens-Modul ist nicht geladen.", ephemeral=True)
+        channel = welcome.channel(interaction.guild)
+        if channel is None:
+            return await interaction.response.send_message(
+                "⚠️ Kein Willkommenskanal eingestellt – erst `/config willkommen kanal:#…`.", ephemeral=True)
+
+        if not oeffentlich:
+            embed, file = build_welcome(interaction.user)
+            kwargs = {"embed": embed, "file": file} if file else {"embed": embed}
+            return await interaction.response.send_message(
+                f"👀 Vorschau – so sieht's in {channel.mention} aus:", ephemeral=True, **kwargs)
+
+        await interaction.response.defer(ephemeral=True)
+        if await welcome.send_welcome(interaction.user):
+            await interaction.followup.send(f"✅ Test-Nachricht in {channel.mention} gepostet.", ephemeral=True)
+        else:
+            await interaction.followup.send(f"⛔ Konnte in {channel.mention} nicht posten – fehlen mir dort "
+                                            "'Nachrichten senden' / 'Dateien anhängen'?", ephemeral=True)
 
     @app_commands.command(name="modlog", description="Kanal für Mod-Aktionen (Warns, Bans, Automod…). Leer = Audit-Log-Kanal.")
     async def modlog(self, interaction: discord.Interaction, kanal: discord.TextChannel | None = None):
@@ -97,7 +122,8 @@ class Config(commands.GroupCog, group_name="config", group_description="Bot-Eins
         embed.add_field(name="Ticket-Archiv", value=_channel(guild, s.get(guild.id, "ticket_archive_channel")))
         embed.add_field(name="Support-Rolle", value=role.mention if role else "— (nur Admins)")
         embed.add_field(name="Ticket-Kategorie", value=_channel(guild, category_id))
-        embed.add_field(name="Offene Tickets", value=str(len(s.get(guild.id, "tickets", {}))))
+        open_tickets = await self.bot.db.fetchval("SELECT COUNT(*) FROM tickets WHERE guild_id = ?", (guild.id,), 0)
+        embed.add_field(name="Offene Tickets", value=str(open_tickets))
         embed.add_field(name="Mod-Log", value=_channel(guild, s.get(guild.id, "mod_log_channel")) + " (sonst Audit-Log)")
         autorole = guild.get_role(s.get(guild.id, "autorole") or 0)
         embed.add_field(name="Autorole", value=autorole.mention if autorole else "—")
@@ -106,7 +132,8 @@ class Config(commands.GroupCog, group_name="config", group_description="Bot-Eins
         esc = s.get(guild.id, "warn_escalation", {"threshold": 3, "minutes": 60})
         embed.add_field(name="Warn-Eskalation",
                         value=f"alle {esc['threshold']} → {esc['minutes']} min Timeout" if esc["threshold"] else "aus")
-        embed.set_footer(text="Mehr: /automod anzeigen · /antiraid status · /levels anzeigen")
+        embed.set_footer(text="Mehr: /automod anzeigen · /antiraid status · /antinuke status · "
+                              "/reaktionsrolle liste · /tickettyp liste")
         await interaction.response.send_message(embed=embed, ephemeral=True)
 
 

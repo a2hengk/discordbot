@@ -21,6 +21,7 @@ ACTIONS: dict[str, tuple[str, discord.Color]] = {
     "unban": ("🕊️ Entbannt", discord.Color.green()),
     "automod": ("🛡️ Automod", discord.Color.dark_gold()),
     "antiraid": ("🚨 Anti-Raid", discord.Color.dark_red()),
+    "antinuke": ("☢️ Anti-Nuke", discord.Color.dark_red()),
 }
 
 

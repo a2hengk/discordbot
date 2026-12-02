@@ -24,7 +24,6 @@ from core.utils import MAX_TIMEOUT, format_duration, hierarchy_problem, parse_du
 DEFAULT_ESCALATION = {"threshold": 3, "minutes": 60}
 
 
-
 async def _fail(interaction: discord.Interaction, msg: str) -> None:
     await interaction.response.send_message(f"⛔ {msg}", ephemeral=True)
 
@@ -155,6 +154,8 @@ class Moderation(commands.Cog):
                         grund: app_commands.Range[str, 1, 500] = "Timeout aufgehoben"):
         if not mitglied.is_timed_out():
             return await _fail(interaction, f"{mitglied.mention} hat gerade keinen Timeout.")
+        if problem := hierarchy_problem(interaction.user, mitglied):
+            return await _fail(interaction, problem)
         await mitglied.timeout(None, reason=f"{interaction.user}: {grund}")
         case_id = await create_case(self.bot, interaction.guild, mitglied, interaction.user, "untimeout", grund)
         await interaction.response.send_message(f"🔊 Timeout von {mitglied.mention} aufgehoben (Fall #{case_id}).",

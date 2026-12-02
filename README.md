@@ -1,26 +1,29 @@
 # discordbot
 
-Discord-Bot mit Python & [discord.py](https://discordpy.readthedocs.io/) – Moderation, Automod, Anti-Raid, Verifizierung, Rollen-Panels, Leveling, Tickets, Audit-Log, Minigames und ein bisschen Chat-Persönlichkeit.
+Discord-Bot mit Python & [discord.py](https://discordpy.readthedocs.io/) – Moderation, Automod, Anti-Raid, Anti-Nuke, Verifizierung, Reaktionsrollen, Tickets, Audit-Log, Minigames und ein bisschen Chat-Persönlichkeit.
 
 ## Features
 
 | Bereich | Command / Trigger | Wer | Was passiert |
 |---|---|---|---|
-| ⚙️ Einstellungen | `/config auditlog`, `modlog`, `willkommen`, `autorole`, `verwarnungen`, `tickets`, `anzeigen` | Server verwalten | Kanäle, Rollen und Eskalation pro Server festlegen |
+| ❓ Hilfe | `/help` | alle | Alle Befehle, die man mit seinen Rechten benutzen darf |
+| ⚙️ Einstellungen | `/config auditlog`, `modlog`, `willkommen`, `willkommen-test`, `autorole`, `verwarnungen`, `tickets`, `anzeigen` | Server verwalten | Kanäle, Rollen und Eskalation pro Server festlegen; Willkommensnachricht testen |
 | 🔨 Moderation | `/warn`, `/timeout`, `/untimeout`, `/kick`, `/ban`, `/unban` | Mods | Strafe mit Grund, DM an den User, Fall-Nummer im Mod-Log |
 | | `/verlauf <user>`, `/warn-entfernen <fall>` | Mods | Alle Fälle eines Users / Verwarnung zurücknehmen |
 | | automatisch | – | Alle X Verwarnungen → Timeout (Standard: 3 → 60 min) |
-| 🛡️ Automod | `/automod regel`, `/automod domain`, `/automod anzeigen` | Server verwalten | Spam, Invites, Links (mit Whitelist), Caps, Massen-Pings. 3 Verstöße in 10 min → 10 min Timeout |
-| 🚨 Anti-Raid | `/antiraid einstellen`, `status`, `raidmodus-beenden` | Server verwalten | Join-Rate-Erkennung → Raid-Modus, Mindest-Kontoalter |
-| 🔒 Lockdown | `/lockdown an`, `/lockdown aus` | Server verwalten | Alle Textkanäle für @everyone sperren + Joins blocken, danach exakt wiederherstellen |
+| | automatisch | – | Banns/Kicks/Timeouts direkt in Discord (Rechtsklick) werden auch als Fall gespeichert |
+| 🔎 Userinfo | `/userinfo [user]` oder Rechtsklick → Apps → Userinfo | alle | Konto-Alter, Beitritt, Rollen; Mods sehen zusätzlich Verwarnungen/Fälle |
+| 🛡️ Automod | `/automod regel`, `domain`, `grenzwerte`, `ausnahme`, `anzeigen` | Server verwalten | Spam, Invites, Links (mit Whitelist), Caps, Massen-Pings. Grenzwerte pro Server einstellbar, Kanäle/Kategorien/Rollen ausnehmbar. X Verstöße in 10 min → Timeout |
+| 🚨 Anti-Raid | `/antiraid einstellen`, `status`, `raidmodus-beenden` | Server verwalten | Join-Rate-Erkennung → Raid-Modus, Mindest-Kontoalter. Alarm mit Buttons „Verdächtige kicken/bannen“. Optional: Einladungen pausieren, Auto-Lockdown |
+| 🔒 Lockdown | `/lockdown an`, `/lockdown aus` | Server verwalten | Alle Textkanäle für @everyone sperren, Einladungen pausieren, Joins blocken – danach exakt wiederherstellen |
+| ☢️ Anti-Nuke | `/antinuke einstellen`, `vertrauen`, `status` | **nur Server-Owner** (Status: Admins) | Wer zu schnell Kanäle/Rollen löscht, bannt, kickt, Webhooks/Bots hinzufügt → Rollen weg (oder Kick/Bann) + Alarm mit Owner-Ping |
 | ✅ Verifizierung | `/verifizierung einrichten`, `aus` | Server verwalten | Button + kleine Rechenaufgabe → Rolle |
-| 🎭 Rollen | `/rollenpanel erstellen`, `hinzufügen`, `entfernen` | Rollen verwalten | Rollen zum Selbst-Abholen per Buttons oder Dropdown |
+| 🎭 Reaktionsrollen | `/reaktionsrolle hinzufügen`, `embed`, `entfernen`, `liste` | Rollen verwalten | Bot reagiert unter einer (eigenen) Nachricht mit Emojis – wer klickt, bekommt die Rolle, Reaktion weg = Rolle weg. Oder Bot postet selbst ein Embed |
+| 🎭 Rollen-Panels | `/rollenpanel erstellen`, `hinzufügen`, `entfernen` | Rollen verwalten | Rollen zum Selbst-Abholen per Buttons oder Dropdown |
 | | automatisch | – | Autorole beim Join (bzw. nach Verifizierung) |
-| 📈 Leveling | `/rank`, `/rangliste` | alle | XP fürs Schreiben (1x pro Minute), Level-Ups, Top 10 |
-| | `/levels belohnung`, `kanal`, `schalter`, `anzeigen`, `zurücksetzen` | Server verwalten | Belohnungsrollen pro Level, Level-Up-Kanal |
-| 🎫 Tickets | `/ticketpanel <kanal>` | Server verwalten | Postet ein Panel mit „Allgemeine Anfrage“ / „Technische Unterstützung“ |
+| 🎫 Tickets | `/ticketpanel <kanal>`, `/tickettyp hinzufügen`, `entfernen`, `liste` | Server verwalten | Panel mit frei einstellbaren Ticket-Arten (Standard: „Allgemeine Anfrage“ / „Technische Unterstützung“). Panels aktualisieren sich selbst |
 | | Buttons im Ticket | Support / Ersteller | Beanspruchen, Schließen → Verlauf als `.txt` ins Archiv |
-| 📋 Audit-Log | automatisch | – | Joins, Leaves, gelöschte und bearbeitete Nachrichten (mit Wort-Diff) |
+| 📋 Audit-Log | automatisch | – | Joins, Leaves, gelöschte/bearbeitete Nachrichten (mit Wort-Diff), Rollen- und Nickname-Änderungen, Kanäle, Kanalrechte, Rollen, Voice – jeweils mit „von @wem“ |
 | 👋 Willkommen | automatisch | – | Embed + GIF für neue Mitglieder (nach den Anti-Raid-Checks) |
 | 🧹 Utility | `/clear <1-100>`, `/say <text>` | Nachrichten verwalten | Nachrichten löschen / Bot schreiben lassen |
 | | `/embed [text] [bild]` | alle | Text/Bild als Embed posten (30 s Cooldown) |
@@ -42,9 +45,9 @@ python main.py
 
 Im [Developer Portal](https://discord.com/developers/applications) unter **Bot → Privileged Gateway Intents** müssen **Server Members** und **Message Content** an sein.
 
-Beim Einladen braucht der Bot die Scopes `bot` + `applications.commands` und: Kanäle verwalten, Rollen verwalten, Nachrichten verwalten, Mitglieder kicken, Mitglieder bannen, Mitglieder moderieren (Timeout), Nachrichten senden, Dateien anhängen, Nachrichtenverlauf lesen.
+Beim Einladen braucht der Bot die Scopes `bot` + `applications.commands` und: Server verwalten (Einladungen pausieren), Kanäle verwalten, Rollen verwalten, Nachrichten verwalten, Mitglieder kicken, Mitglieder bannen, Mitglieder moderieren (Timeout), **Audit-Log anzeigen** (Logging mit Verursacher + Anti-Nuke), Nachrichten senden, Dateien anhängen, Nachrichtenverlauf lesen, Reaktionen hinzufügen.
 
-**Wichtig:** Die Bot-Rolle muss in der Rollenliste **über** allen Rollen stehen, die er vergeben oder bestrafen soll. Discord lässt Bots nur Rollen unter ihrer eigenen anfassen.
+**Wichtig:** Die Bot-Rolle muss in der Rollenliste **über** allen Rollen stehen, die er vergeben oder bestrafen soll. Discord lässt Bots nur Rollen unter ihrer eigenen anfassen. Damit Anti-Nuke auch gehackte Admins stoppen kann, gehört die Bot-Rolle ganz nach oben.
 
 **Tipp zum Entwickeln:** `DEV_GUILD_ID` in der `.env` setzen – dann sind Slash-Commands auf diesem Server sofort da statt nach bis zu einer Stunde.
 
@@ -57,6 +60,28 @@ Eine alte `data/settings.json` wird beim ersten Start einmalig importiert.
 
 Backup = `data/bot.db` kopieren (am besten, während der Bot aus ist). Reinschauen geht z.B. mit
 [DB Browser for SQLite](https://sqlitebrowser.org/).
+
+## Reaktionsrollen einrichten
+
+**An eure eigene Nachricht:** Nachricht schreiben → Rechtsklick → *Link kopieren* →
+`/reaktionsrolle hinzufügen nachricht:<link> emoji:🎮 rolle:@Gamer` (pro Rolle einmal).
+Der Bot setzt das Emoji als erste Reaktion darunter.
+
+**Bot postet das Embed:** `/reaktionsrolle embed kanal:#rollen titel:Spiele rollen:🎮 @Gamer 🎨 @Künstler`
+
+Es gehen Unicode-Emojis und Emojis von diesem Server (max. 20 pro Nachricht). Rollen mit
+Mod-/Admin-Rechten vergibt der Bot aus Sicherheitsgründen nicht.
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+Die Tests starten den Bot mit allen Modulen und einer Wegwerf-Datenbank, ohne sich bei Discord
+anzumelden. Schwerpunkt `tests/test_welcome.py`: vom Join über Anti-Raid bis zur Willkommensnachricht.
+Die Willkommensnachricht live ausprobieren geht mit `/config willkommen-test`.
 
 ## Verifizierung einrichten
 
@@ -77,13 +102,20 @@ core/
   cases.py           Mod-Fälle speichern + ins Mod-Log schreiben
   utils.py           Dauer parsen, Rollen-Hierarchie prüfen
 cogs/                Jede Datei = ein Feature, wird automatisch geladen
-  antiraid.py        Join-Türsteher, Raid-Modus, Lockdown
-  automod.py         Spam/Links/Invites/Caps/Pings
+  antiraid.py        Join-Türsteher, Raid-Modus, Massen-Kick/-Bann, Lockdown
+  antinuke.py        Stoppt gehackte Admins/Bots (über Discords Audit-Log)
+  automod.py         Spam/Links/Invites/Caps/Pings, Grenzwerte + Ausnahmen
+  audit_log.py       Logging (Nachrichten, Rollen, Nicknames, Kanäle, Voice, manuelle Strafen)
   moderation.py      warn/timeout/kick/ban + Verlauf
-  roles.py           Rollen-Panels + Autorole
+  userinfo.py        /userinfo + Rechtsklick-Menü
+  reaction_roles.py  Reaktionsrollen
+  roles.py           Rollen-Panels (Buttons/Dropdown) + Autorole
+  tickets.py         Tickets mit einstellbaren Arten
   verification.py    Verifizierung mit Rechenaufgabe
-  leveling.py        XP, /rank, /rangliste, Belohnungen
+  welcome.py         Willkommensnachricht
+  help.py            /help
   games/             Minigames
+tests/               pytest-Tests (python -m pytest)
 data/convo.json      Chat-Trigger und Antworten – hier einfach erweitern
 assets/join.gif      Willkommens-GIF
 ```

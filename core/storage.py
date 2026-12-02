@@ -51,6 +51,9 @@ class GuildStorage:
         path.rename(path.with_suffix(".json.migrated"))
         log.info("settings.json in die Datenbank übernommen (alte Datei → settings.json.migrated)")
 
+    def guild_ids(self) -> list[int]:
+        return list(self._data)
+
     def guild(self, guild_id: int) -> dict[str, Any]:
         return self._data.setdefault(guild_id, {})
 

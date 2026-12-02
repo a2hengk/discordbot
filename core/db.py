@@ -84,6 +84,42 @@ MIGRATIONS: list[str] = [
         PRIMARY KEY (guild_id, channel_id)
     );
     """,
+    # 2 – Reaktionsrollen, Tickets als eigene Tabelle, Raid-Ereignisse
+    #     (levels/level_rewards aus Migration 1 werden nicht mehr benutzt, bleiben aber liegen)
+    """
+    CREATE TABLE reaction_messages (
+        message_id  INTEGER PRIMARY KEY,
+        guild_id    INTEGER NOT NULL,
+        channel_id  INTEGER NOT NULL,
+        title       TEXT,                   -- nur bei Embeds, die der Bot selbst gepostet hat
+        description TEXT
+    );
+    CREATE TABLE reaction_roles (
+        message_id INTEGER NOT NULL REFERENCES reaction_messages (message_id) ON DELETE CASCADE,
+        emoji      TEXT    NOT NULL,        -- Unicode-Emoji oder ID eines Server-Emojis
+        emoji_raw  TEXT    NOT NULL,        -- so, wie es angezeigt wird (<:name:id> oder 🎮)
+        role_id    INTEGER NOT NULL,
+        PRIMARY KEY (message_id, emoji)
+    );
+
+    CREATE TABLE tickets (
+        channel_id INTEGER PRIMARY KEY,
+        guild_id   INTEGER NOT NULL,
+        creator_id INTEGER NOT NULL,
+        type_label TEXT    NOT NULL,
+        claimed_by INTEGER,
+        created_at INTEGER NOT NULL
+    );
+    CREATE INDEX idx_tickets_creator ON tickets (guild_id, creator_id);
+
+    CREATE TABLE raid_events (
+        id         INTEGER PRIMARY KEY AUTOINCREMENT,
+        guild_id   INTEGER NOT NULL,
+        user_ids   TEXT    NOT NULL,        -- JSON-Liste der verdächtigen Accounts
+        created_at INTEGER NOT NULL,
+        handled    TEXT                     -- NULL = offen, sonst z.B. "gekickt von <id>"
+    );
+    """,
 ]
 
 

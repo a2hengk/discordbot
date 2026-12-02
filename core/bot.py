@@ -70,16 +70,30 @@ class LunasBot(commands.Bot):
         await super().close()
         await self.db.close()
 
-    async def modlog(self, guild: discord.Guild, embed: discord.Embed) -> None:
+    async def modlog(self, guild: discord.Guild, embed: discord.Embed, *, content: str | None = None,
+                     view: discord.ui.View | None = None) -> None:
         """Schickt ein Embed in den Mod-Log-Kanal (Fallback: Audit-Log-Kanal)."""
         channel_id = self.storage.get(guild.id, "mod_log_channel") or self.storage.get(guild.id, "audit_log_channel")
+        await self._log_to(guild, channel_id, embed, content=content, view=view)
+
+    async def auditlog(self, guild: discord.Guild, embed: discord.Embed) -> None:
+        """Schickt ein Embed in den Audit-Log-Kanal (falls eingerichtet)."""
+        await self._log_to(guild, self.storage.get(guild.id, "audit_log_channel"), embed)
+
+    async def _log_to(self, guild: discord.Guild, channel_id: int | None, embed: discord.Embed, *,
+                      content: str | None = None, view: discord.ui.View | None = None) -> None:
         channel = guild.get_channel(channel_id) if channel_id else None
-        if isinstance(channel, discord.TextChannel):
-            embed.timestamp = embed.timestamp or discord.utils.utcnow()
-            try:
-                await channel.send(embed=embed)
-            except discord.HTTPException:
-                log.warning("Mod-Log in %s konnte nicht gesendet werden", channel)
+        if not isinstance(channel, discord.TextChannel):
+            return
+        embed.timestamp = embed.timestamp or discord.utils.utcnow()
+        kwargs = {"embed": embed, "content": content}
+        if view is not None:
+            kwargs["view"] = view
+        try:
+            await channel.send(**kwargs)
+        except discord.HTTPException:
+            # z.B. fehlende Rechte im Log-Kanal – nicht bei jedem Event eine Exception werfen
+            log.warning("Log-Nachricht in #%s (%s) konnte nicht gesendet werden", channel, guild)
 
     async def on_ready(self) -> None:
         log.info("Online als %s (ID: %s)", self.user, self.user.id if self.user else "?")
